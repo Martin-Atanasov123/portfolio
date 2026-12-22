@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
+import { facts } from '@/data/content'
 import { SectionReveal } from '@/components/ui/SectionReveal'
 import styles from './Contact.module.css'
 
@@ -68,6 +69,7 @@ export function Contact() {
           <p className="section-subtitle">
             Hiring, or have something you want built? Tell me about it.
           </p>
+          <p className={styles.facts}>{facts.map((fact) => fact.label).join(' · ')}</p>
           <ul className={styles.direct} role="list">
             <li>
               <a href={`mailto:${EMAIL}`} className={styles.directLink}>

@@ -16,6 +16,8 @@ export interface Project {
 
 export interface SkillCategory {
   label: string
+  /** Shown under the label when no single project proves the row */
+  note?: string
   /** Project ids that prove it */
   usedIn: string[]
   skills: { name: string; icon: string }[]
@@ -104,6 +106,18 @@ export const projects: Project[] = [
 
 export const skillCategories: SkillCategory[] = [
   {
+    label: 'AI-driven development',
+    note: 'Most of my projects were built this way, and I have a lot of hours in it.',
+    usedIn: [],
+    skills: [
+      { name: 'Claude Code', icon: 'claude' },
+      { name: 'Codex', icon: 'codex' },
+      { name: 'Git', icon: 'git' },
+      { name: 'Figma', icon: 'figma' },
+      { name: 'Vitest', icon: 'vitest' },
+    ],
+  },
+  {
     label: 'Web',
     usedIn: ['uniput', 'belot'],
     skills: [
@@ -140,17 +154,6 @@ export const skillCategories: SkillCategory[] = [
     ],
   },
   {
-    label: 'AI & workflow',
-    usedIn: ['voice-to-text'],
-    skills: [
-      { name: 'Claude Code', icon: 'claude' },
-      { name: 'Vibe Coding', icon: 'vibe' },
-      { name: 'Git', icon: 'git' },
-      { name: 'Figma', icon: 'figma' },
-      { name: 'Vitest', icon: 'vitest' },
-    ],
-  },
-  {
     label: 'Exploring',
     usedIn: [],
     skills: [
@@ -171,6 +174,5 @@ export const facts: Fact[] = [
 export const navLinks = [
   { label: 'Projects', href: '#projects' },
   { label: 'Skills', href: '#skills' },
-  { label: 'About', href: '#about' },
   { label: 'Contact', href: '#contact' },
 ]

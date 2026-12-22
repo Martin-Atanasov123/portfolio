@@ -1,29 +1,22 @@
-.office {
-  padding-block: var(--sp-24) 0;
-  background: #0b0e15;
+.room {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
 }
 
-/* Fits under the navigation; a little of the desk is cropped if it has to be. */
-.room {
-  position: relative;
-  width: min(100%, 158svh);
-  max-height: calc(100svh - var(--nav-height));
-  margin: var(--sp-10) auto 0;
-  overflow: hidden;
-  mask-image: linear-gradient(transparent, #000 3.5%),
-    linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
-  mask-composite: intersect;
+/* The photo always covers the screen, a little oversized so the parallax
+   never shows an edge. Crops from the bottom first: the frames matter most. */
+.parallax {
+  --cover: max(100vw, 100svh * 1.7768);
+  position: absolute;
+  width: calc(var(--cover) * 1.03);
+  left: calc(50% - var(--cover) * 0.515);
+  top: calc((100svh - var(--cover) / 1.7768) * 0.3 - var(--cover) * 0.0085);
 }
 
 .scene {
   position: relative;
   container-type: inline-size;
-}
-
-/* Slightly oversized so the parallax never shows an edge */
-.parallax {
-  margin: -8px -14px;
 }
 
 .photo {
@@ -35,11 +28,11 @@
 /* The desk lamp breathes a little, so the room feels live */
 .lampGlow {
   position: absolute;
-  left: -14%;
-  top: 28%;
-  width: 40%;
+  left: 8.5%;
+  top: 44%;
+  width: 22%;
   aspect-ratio: 1;
-  background: radial-gradient(closest-side, rgba(255, 190, 105, 0.28), transparent);
+  background: radial-gradient(closest-side, rgba(255, 190, 105, 0.26), transparent);
   mix-blend-mode: screen;
   pointer-events: none;
   animation: breathe 5.5s ease-in-out infinite;
@@ -48,7 +41,7 @@
 @keyframes breathe {
   0%,
   100% {
-    opacity: 0.55;
+    opacity: 0.5;
   }
   45% {
     opacity: 1;
@@ -56,6 +49,61 @@
   60% {
     opacity: 0.8;
   }
+}
+
+/* Backlit letters on the wall above the frames */
+.sign {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 11%;
+  text-align: center;
+  color: #ffe6b3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 900ms var(--ease-out);
+}
+
+.sign h2 {
+  margin: 0;
+  font-family: 'Bodoni Moda', 'Didot', serif;
+  font-optical-sizing: none;
+  font-variation-settings: 'opsz' 18;
+  font-size: 3.9cqw;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: inherit;
+  text-shadow:
+    0 0.03em 0.03em rgba(60, 30, 5, 0.9),
+    0 0 0.35em rgba(255, 176, 84, 0.6),
+    0 0 1.3em rgba(255, 160, 64, 0.55);
+}
+
+.sign p {
+  margin: 0.5cqw 0 0;
+  font-size: max(1.35cqw, 14px);
+  font-weight: 500;
+  color: #f7e6c8;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.lit .sign {
+  opacity: 1;
+}
+
+/* Looking at one picture lowers the light in the rest of the room */
+.dim {
+  position: absolute;
+  inset: 0;
+  background: #05070c;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease-out);
+}
+
+.scene:has(.frame:hover, .frame:focus-visible) .dim {
+  opacity: 0.42;
 }
 
 .pictures {
@@ -68,10 +116,6 @@
 
 .hook {
   position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--w);
-  height: var(--h);
 }
 
 .frame {
@@ -80,23 +124,16 @@
   height: 100%;
 }
 
+/* The photo already holds the print; the live copy only fades in on focus */
 .sheet {
   position: relative;
   display: block;
   height: 100%;
   overflow: hidden;
-}
-
-/* Sits under the mat: shadow at the edge, warm light falling from the spot above */
-.sheet::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(rgba(255, 214, 160, 0.16), transparent 45%, rgba(8, 10, 18, 0.22));
-  box-shadow:
-    inset 0 0.18cqw 0.35cqw rgba(0, 0, 0, 0.55),
-    inset 0 0 0.12cqw rgba(0, 0, 0, 0.6);
-  transition: opacity 500ms var(--ease-out);
+  opacity: 0;
+  transition:
+    opacity 450ms var(--ease-out),
+    box-shadow 600ms var(--ease-out);
 }
 
 .sheet img {
@@ -105,51 +142,72 @@
   height: 100%;
   object-fit: cover;
   object-position: top;
-  filter: brightness(0.82) saturate(0.92);
-  transition:
-    filter 500ms var(--ease-out),
-    transform 900ms var(--ease-out);
+  filter: brightness(0.94) contrast(0.93) saturate(0.94);
+  transition: transform 1200ms var(--ease-out);
+}
+
+/* On arrival the light runs over the pictures, one after another */
+.lit .sheet {
+  animation: showcase 1500ms var(--ease-out) calc(700ms + var(--i) * 280ms) 1;
+}
+
+@keyframes showcase {
+  35%,
+  55% {
+    opacity: 1;
+    box-shadow: 0 0 4cqw rgba(255, 214, 150, 0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lit .sheet {
+    animation: none;
+  }
+}
+
+/* glass: spotlight from above, one soft diagonal reflection */
+.sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(115deg, transparent 58%, rgba(255, 255, 255, 0.09) 64%, rgba(255, 255, 255, 0.03) 74%, transparent 75%),
+    radial-gradient(60% 45% at 50% 0%, rgba(255, 224, 176, 0.22), transparent);
+  box-shadow: inset 0 0.16cqw 0.3cqw rgba(0, 0, 0, 0.5);
+}
+
+.frame:hover .sheet,
+.frame:focus-visible .sheet {
+  opacity: 1;
+  box-shadow: 0 0 4cqw rgba(255, 214, 150, 0.4);
+}
+
+.frame:hover img,
+.frame:focus-visible img {
+  transform: scale(1.035);
 }
 
 .name {
   position: absolute;
   left: 50%;
-  bottom: 0.7cqw;
-  padding: 4px 12px;
+  bottom: -1.45cqw;
+  padding: 0.12cqw 0.7cqw;
   background: linear-gradient(#dcbf82, #b08a4c);
   color: #22180b;
-  font-size: clamp(0.72rem, 0.9cqw, 0.95rem);
+  font-size: clamp(0.62rem, 0.82cqw, 1rem);
+  line-height: 1.4;
   font-weight: 600;
   white-space: nowrap;
-  border-radius: 3px;
+  border-radius: 2px;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-  opacity: 0;
-  transform: translate(-50%, 6px);
-  transition:
-    opacity 250ms var(--ease-out),
-    transform 350ms var(--ease-out);
-}
-
-.frame:hover img,
-.frame:focus-visible img {
-  filter: brightness(1.05);
-  transform: scale(1.05);
-}
-
-.frame:hover .sheet::after,
-.frame:focus-visible .sheet::after {
-  opacity: 0.35;
-}
-
-.frame:hover .sheet,
-.frame:focus-visible .sheet {
-  box-shadow: 0 0 3.5cqw rgba(255, 214, 150, 0.35);
+  pointer-events: none;
+  transform: translate(-50%, 50%);
+  transition: transform 350ms var(--ease-out);
 }
 
 .frame:hover .name,
 .frame:focus-visible .name {
-  opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translate(-50%, 50%) scale(1.22);
 }
 
 .leaving {
@@ -160,63 +218,62 @@
   box-shadow: 0 30px 120px rgba(0, 0, 0, 0.7);
 }
 
-/* ── Phones: the photo, then the same pictures big enough to tap ── */
+.pocketWall {
+  display: none;
+}
+
 @media (max-width: 767px) {
-  .room {
-    width: 100%;
-    max-height: none;
-    mask-image: none;
+  .sign {
+    top: 13%;
   }
 
+  .sign h2 {
+    font-size: 2.75cqw;
+  }
+
+  /* A tall screen would crop the room to a face, so the photo stays smaller */
   .parallax {
-    margin: 0;
+    --cover: 230vw;
+    top: calc(50svh - var(--cover) / 3.55);
+    mask-image: linear-gradient(transparent, #000 12%, #000 86%, transparent);
   }
 
-  .lampGlow {
-    display: none;
-  }
-
-  .pictures {
-    position: static;
+  .pocketWall {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    align-items: start;
     gap: var(--sp-6) var(--sp-4);
-    padding: var(--sp-8) var(--container-pad) var(--sp-16);
+    margin: 0;
+    padding: var(--sp-8) var(--container-pad) 0;
+    list-style: none;
   }
 
-  .hook {
-    position: static;
-    width: auto;
-    height: auto;
-  }
-
-  .hook:first-child {
+  .pocketWall li:first-child {
     grid-column: 1 / -1;
   }
 
-  .sheet {
-    height: auto;
-    aspect-ratio: 16 / 10;
+  .pocketFrame {
+    display: grid;
+    gap: var(--sp-3);
+    justify-items: center;
+    color: #dcbf82;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .pocketFrame span {
+    width: 100%;
+    padding: 6px;
+    background: #e9e3d8;
     border: 6px solid;
     border-color: #6b4a31 #432d1c #312013 #573b27;
   }
 
-  .sheet img {
-    filter: none;
-  }
-
-  .name {
-    position: static;
+  .pocketFrame img {
     display: block;
-    width: fit-content;
-    margin: var(--sp-3) auto 0;
-    opacity: 1;
-    transform: none;
-  }
-
-  .frame:hover .name,
-  .frame:focus-visible .name {
-    transform: none;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
   }
 }

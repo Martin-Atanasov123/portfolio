@@ -3,13 +3,16 @@ import { useEffect, useState } from 'react'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import styles from './ScrollToTop.module.css'
 
-/** Floating "back to top" button that appears after scrolling down a viewport. */
+/** Floating "back to top" button that appears once the office is behind. */
 export function ScrollToTop() {
   const [visible, setVisible] = useState(false)
   const reduced = useReducedMotion()
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.9)
+    const onScroll = () => {
+      const hero = document.getElementById('hero')
+      setVisible(!hero || hero.getBoundingClientRect().bottom < window.innerHeight * 0.6)
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
     return () => window.removeEventListener('scroll', onScroll)

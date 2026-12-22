@@ -5,16 +5,24 @@ import { useActiveSection } from '@/hooks/useActiveSection'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import styles from './Navigation.module.css'
 
-const SECTION_IDS = ['hero', 'projects', 'skills', 'about', 'contact']
+const SECTION_IDS = ['hero', 'projects', 'skills', 'contact']
 
 export function Navigation() {
   const [scrolled, setScrolled] = useState(false)
+  const [away, setAway] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
   const active = useActiveSection(SECTION_IDS)
   const reduced = useReducedMotion()
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 80)
+    const handler = () => {
+      // Hidden over the doors and the office; it arrives with the projects.
+      const next = document.getElementById('projects')
+      const arrived = !next || next.getBoundingClientRect().top < window.innerHeight * 0.4
+      setScrolled(arrived)
+      setAway(!arrived)
+    }
+    handler()
     window.addEventListener('scroll', handler, { passive: true })
     return () => window.removeEventListener('scroll', handler)
   }, [])
@@ -42,7 +50,7 @@ export function Navigation() {
 
   return (
     <>
-      <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`} role="banner">
+      <header className={`${styles.header} ${scrolled ? styles.scrolled : ''} ${away && !mobileOpen ? styles.away : ''}`} role="banner">
         <div className={`container ${styles.inner}`}>
           {/* Logo */}
           <a
@@ -51,7 +59,6 @@ export function Navigation() {
             onClick={(e) => { e.preventDefault(); handleNavClick('#hero') }}
             aria-label="Go to top"
           >
-            <span className={styles.logoMark}>MA</span>
             <span className={styles.logoText}>Martin Atanasov</span>
           </a>
 

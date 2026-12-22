@@ -10,6 +10,12 @@
   align-items: start;
 }
 
+.facts {
+  margin-top: var(--sp-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-2);
+}
+
 .direct {
   margin: var(--sp-10) 0 0;
   padding: 0;

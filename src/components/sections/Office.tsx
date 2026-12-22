@@ -3,20 +3,20 @@ import type { CSSProperties, MouseEvent, PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { projects } from '@/data/content'
-import { SectionReveal } from '@/components/ui/SectionReveal'
 import { SiteViewer } from '@/components/ui/SiteViewer'
 import type { Framed, Phase, Rect } from '@/components/ui/SiteViewer'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { easeHeavy } from '@/lib/motion'
 import styles from './Office.module.css'
 
-/** The blank sheets inside the photographed frames, in % of public/office.webp. */
+/** The prints inside the photographed frames, in % of public/office.webp
+    (measured in scripts/hang-pictures.py, which also prints them into the photo). */
 const FRAMES: { id: string; x: number; y: number; w: number; h: number }[] = [
-  { id: 'nowdrop', x: 39.909, y: 7.708, w: 20.313, h: 18.646 },
-  { id: 'uniput', x: 15.755, y: 10.417, w: 15.365, h: 16.25 },
-  { id: 'belot', x: 69.466, y: 10.417, w: 16.471, h: 16.25 },
-  { id: 'deskhub', x: 16.732, y: 36.458, w: 15.625, h: 16.25 },
-  { id: 'edgestage', x: 68.294, y: 36.458, w: 16.667, h: 16.354 },
+  { id: 'uniput', x: 29.501, y: 34.524, w: 9.449, h: 10.582 },
+  { id: 'nowdrop', x: 44.494, y: 32.870, w: 11.272, h: 12.235 },
+  { id: 'belot', x: 61.384, y: 34.392, w: 9.859, h: 10.648 },
+  { id: 'deskhub', x: 29.613, y: 52.579, w: 9.747, h: 11.111 },
+  { id: 'edgestage', x: 61.310, y: 52.579, w: 9.859, h: 11.111 },
 ]
 
 const pictures = FRAMES.flatMap(({ id, ...spot }) => {
@@ -48,7 +48,9 @@ function prefetch(href: string) {
   document.head.append(link, rules)
 }
 
-export function Office() {
+/** The photographed room. Fills its parent; the pictures on the wall are links.
+    `lit` switches on the sign above them and lets the light run over each one. */
+export function Office({ lit }: { lit: boolean }) {
   const reduced = useReducedMotion()
   const [view, setView] = useState<View | null>(null)
   const roomRef = useRef<HTMLDivElement>(null)
@@ -145,88 +147,67 @@ export function Office() {
 
   const spot = opened ? pictures.find((p) => p.project.id === view.project.id)?.spot : undefined
 
-  return (
-    <section id="office" className={styles.office} aria-labelledby="office-heading">
-      <div className="container">
-        <SectionReveal variant="heading">
-          <h2 id="office-heading" className="section-title">
-            Step into <span className="accent-word">my office</span>
-          </h2>
-          <p className="section-subtitle">
-            Other people hang diplomas. I hang the things I've shipped. Pick a frame and walk
-            straight in.
-          </p>
-        </SectionReveal>
-      </div>
+  const link = (project: Framed, className: string) => (
+    <a
+      href={project.href}
+      className={className}
+      onClick={(e) => enter(e, project)}
+      onPointerEnter={() => warmUp(project)}
+      onFocus={() => warmUp(project)}
+      aria-label={`Open ${project.title}`}
+    >
+      <span className={styles.sheet}>
+        <img
+          src={project.image.src}
+          width={project.image.width}
+          height={project.image.height}
+          alt=""
+          loading="lazy"
+          draggable={false}
+        />
+      </span>
+      <span className={styles.name}>{project.title}</span>
+    </a>
+  )
 
-      <div
-        ref={roomRef}
-        className={styles.room}
-        onPointerMove={onPointerMove}
-        onPointerLeave={coolDown}
-      >
+  return (
+    <>
+      <div ref={roomRef} className={styles.room} onPointerMove={onPointerMove} onPointerLeave={coolDown}>
         <motion.div className={styles.parallax} style={{ x, y }}>
           <motion.div
-            className={styles.scene}
+            className={`${styles.scene} ${lit ? styles.lit : ''}`}
             style={spot && { originX: (spot.x + spot.w / 2) / 100, originY: (spot.y + spot.h / 2) / 100 }}
             animate={{ scale: spot && view?.phase !== 'closing' ? 1.35 : 1 }}
             transition={{ duration: 0.55, ease: easeHeavy }}
           >
-            <picture>
-              <source media="(max-width: 767px)" srcSet="/office-mobile.webp" width={1080} height={715} />
-              <img
-                src="/office.webp"
-                width={1536}
-                height={960}
-                className={styles.photo}
-                alt="Martin at his desk with open arms, his projects framed on the wall behind him"
-                loading="lazy"
-                draggable={false}
-              />
-            </picture>
+            <img
+              src="/office.webp"
+              width={2560}
+              height={1440}
+              className={styles.photo}
+              alt="Martin smiling at his desk with open arms, his projects framed on the wall behind him"
+              draggable={false}
+            />
             <span className={styles.lampGlow} aria-hidden="true" />
-
+            <div className={styles.sign}>
+              <h2>Every frame is a real project</h2>
+              <p>I designed and built them all. Open any one.</p>
+            </div>
+            <span className={styles.dim} aria-hidden="true" />
             <ul className={styles.pictures} role="list">
-              {pictures.map(({ project, spot: s }) => (
+              {pictures.map(({ project, spot: s }, i) => (
                 <li
                   key={project.id}
                   className={styles.hook}
-                  style={
-                    {
-                      '--x': `${s.x}%`,
-                      '--y': `${s.y}%`,
-                      '--w': `${s.w}%`,
-                      '--h': `${s.h}%`,
-                    } as CSSProperties
-                  }
+                  style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.w}%`, height: `${s.h}%`, '--i': i } as CSSProperties}
                 >
-                  <a
-                    href={project.href}
-                    className={styles.frame}
-                    onClick={(e) => enter(e, project)}
-                    onPointerEnter={() => warmUp(project)}
-                    onFocus={() => warmUp(project)}
-                    aria-label={`Open ${project.title}`}
-                  >
-                    <span className={styles.sheet}>
-                      <img
-                        src={project.image.src}
-                        width={project.image.width}
-                        height={project.image.height}
-                        alt=""
-                        loading="lazy"
-                        draggable={false}
-                      />
-                    </span>
-                    <span className={styles.name}>{project.title}</span>
-                  </a>
+                  {link(project, styles.frame)}
                 </li>
               ))}
             </ul>
           </motion.div>
         </motion.div>
       </div>
-
       {view &&
         createPortal(
           view.project.embeddable ? (
@@ -253,6 +234,24 @@ export function Office() {
           ),
           document.body,
         )}
-    </section>
+    </>
+  )
+}
+
+/** Phones only see the middle of the photo, so every project is listed below it. */
+export function PocketWall() {
+  return (
+    <ul className={styles.pocketWall} role="list">
+      {pictures.map(({ project }) => (
+        <li key={project.id}>
+          <a href={project.href} className={styles.pocketFrame}>
+            <span>
+              <img src={project.image.src} alt="" width={project.image.width} height={project.image.height} loading="lazy" />
+            </span>
+            {project.title}
+          </a>
+        </li>
+      ))}
+    </ul>
   )
 }

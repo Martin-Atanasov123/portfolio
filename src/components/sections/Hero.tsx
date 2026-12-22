@@ -1,163 +1,129 @@
-import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { animate, motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
-import { easeInCubic, easeReveal } from '@/lib/motion'
-import { Counter } from '@/components/ui/Counter'
+import { DoorLight } from '@/components/ui/DoorLight'
+import { Office, PocketWall } from './Office'
 import styles from './Hero.module.css'
 
-function ChevronDown() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <polyline points="6 9 12 15 18 9" />
-    </svg>
-  )
-}
+/** Shares of the scroll at which the doors start to move and stand fully open.
+    Before that, only the name; the welcome lights up on the way. */
+const OPEN_FROM = 0.15
+const OPEN_AT = 0.72
 
-function ArrowRight() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <line x1="5" y1="12" x2="19" y2="12" />
-      <polyline points="12 5 19 12 12 19" />
-    </svg>
-  )
-}
-
+/**
+ * Closed office doors fill the first screen. Scrolling, or the round button at
+ * the bottom, swings them open and walks into the office behind them.
+ */
 export function Hero() {
   const reduced = useReducedMotion()
-  const wrapRef = useRef<HTMLDivElement>(null)
+  const wrapRef = useRef<HTMLElement>(null)
+  const walk = useRef<{ stop: () => void } | null>(null)
 
-  // Pin range: progress 0 (top pinned) → 1 (hero scrolled away).
-  const { scrollYProgress } = useScroll({
-    target: wrapRef,
-    offset: ['start start', 'end start'],
-  })
+  const { scrollYProgress } = useScroll({ target: wrapRef, offset: ['start start', 'end end'] })
+  const open = useTransform(scrollYProgress, [OPEN_FROM, OPEN_AT], [0, 1])
+  const [lit, setLit] = useState(false)
+  useMotionValueEvent(open, 'change', (v) => setLit(v > 0.9))
 
-  // Background parallax — mirrors AGDS `backgroundPosition: center -400px` (scrub, ease none).
-  const gridY = useTransform(scrollYProgress, [0, 1], [0, -400])
-  // Content fade-out — mirrors AGDS FADE_OUT (scrub). Completes before the hero
-  // unpins (~progress 0.39 for the 165vh wrapper) so it fully clears like the site.
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.33], [1, 0])
-  const contentY = useTransform(scrollYProgress, [0, 0.33], [0, -60])
+  // Heavy doors: slow to start, then they carry themselves.
+  const swing = useTransform(open, (v) => (reduced ? 0 : 108 * (v < 0 ? 0 : v * v * (3 - 2 * v))))
+  const leftSwing = useTransform(swing, (d) => -d)
+  const doorsScale = useTransform(open, [0, 1], [1, reduced ? 1 : 1.35])
+  const doorsOpacity = useTransform(open, reduced ? [0.3, 0.6] : [0.86, 1], [1, 0])
+  const doorsVisible = useTransform(open, (v): 'visible' | 'hidden' => (v >= 1 ? 'hidden' : 'visible'))
+  const lightOpacity = useTransform(open, [0.08, 0.32], [1, 0])
+  // Written as functions on purpose: given plain ranges, Framer hands these to a
+  // native scroll timeline, which brought the button back at the end of the scroll.
+  const welcome = useTransform(scrollYProgress, (v) => Math.min(1, Math.max(0, (v - 0.015) / 0.085)))
+  const cueOpacity = useTransform(scrollYProgress, (v) => Math.max(0, 1 - v / 0.08))
+  const cueVisible = useTransform(scrollYProgress, (v): 'visible' | 'hidden' => (v > 0.08 ? 'hidden' : 'visible'))
+  const bloom = useTransform(open, [0, 0.22, 0.56], [0.9, 0.7, 0])
+  // The camera pulls back while the doors open, then rests on the whole room.
+  const roomScale = useTransform(open, [0, 1], [reduced ? 1 : 1.22, 1])
 
-  const scrollToProjects = () => {
-    document.getElementById('office')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
+  const stepInside = () => {
+    const wrap = wrapRef.current
+    if (!wrap) return
+    const top = wrap.offsetTop + (wrap.offsetHeight - window.innerHeight) * (OPEN_AT + 0.08)
+    if (reduced) {
+      window.scrollTo({ top, behavior: 'instant' })
+      return
+    }
+    walk.current = animate(window.scrollY, top, {
+      duration: 3.6,
+      ease: [0.4, 0, 0.3, 1],
+      onUpdate: (v) => window.scrollTo({ top: v, behavior: 'instant' }),
+    })
   }
-  const scrollToContact = () => {
-    document.getElementById('contact')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
-  }
+
+  // The visitor's own scrolling always wins over the walk.
+  useEffect(() => {
+    const stop = () => walk.current?.stop()
+    window.addEventListener('wheel', stop, { passive: true })
+    window.addEventListener('touchstart', stop, { passive: true })
+    return () => {
+      stop()
+      window.removeEventListener('wheel', stop)
+      window.removeEventListener('touchstart', stop)
+    }
+  }, [])
 
   return (
-    <section
-      id="hero"
-      ref={wrapRef}
-      className={styles.heroWrap}
-      style={reduced ? { height: 'auto' } : undefined}
-      aria-labelledby="hero-heading"
-    >
-      <div className={styles.heroSticky}>
-        {/* Architectural grid — scale-reveals on load, parallaxes on scroll */}
-        <motion.div
-          className={styles.grid}
-          style={reduced ? undefined : { y: gridY }}
-          initial={reduced ? false : { opacity: 0, scale: 1.05 }}
-          animate={reduced ? undefined : { opacity: 1, scale: 1 }}
-          transition={{ duration: 1.2, ease: easeReveal }}
-          aria-hidden="true"
-        />
-
-        {/* Subtle light leak */}
-        <div className={styles.lightLeak} aria-hidden="true" />
-
-        {/* Bottom fade */}
-        <div className={styles.bottomFade} aria-hidden="true" />
-
-        <motion.div
-          className={`container ${styles.content}`}
-          style={reduced ? undefined : { opacity: contentOpacity, y: contentY }}
-        >
-          {/* Section label */}
-          <motion.p
-            className={styles.label}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: easeInCubic }}
-          >
-            <span className={styles.labelSlash}>//</span>i love to create things
-          </motion.p>
-
-          <motion.h1
-            id="hero-heading"
-            className={styles.heading}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.1, ease: easeInCubic }}
-          >
-            I craft interfaces
-            <br />
-            <span className={styles.headingAccent}>that feel alive.</span>
-          </motion.h1>
-
-          <motion.p
-            className={styles.subheading}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.22, ease: easeInCubic }}
-          >
-            Specialising in design systems, motion design, and the kind of
-            attention to detail that makes people say{' '}
-            <em>"how did they do that?"</em>
-          </motion.p>
+    <>
+      <section id="hero" ref={wrapRef} className={styles.wrap} aria-labelledby="hero-heading">
+        <div id="office" className={styles.officeAnchor} />
+        <div className={styles.stage}>
+          <motion.div className={styles.room} style={{ scale: roomScale }}>
+            <Office lit={lit} />
+          </motion.div>
+          <motion.div className={styles.bloom} style={{ opacity: bloom }} aria-hidden="true" />
 
           <motion.div
-            className={styles.ctas}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.34, ease: easeInCubic }}
+            className={styles.doors}
+            style={{ scale: doorsScale, opacity: doorsOpacity, visibility: doorsVisible }}
           >
-            <button className={styles.ctaGreen} onClick={scrollToProjects}>
-              <span className={styles.ctaLabel}>View My Work <ArrowRight /></span>
-            </button>
-
-            <button className={styles.ctaOutline} onClick={scrollToContact}>
-              <span className={styles.ctaLabel}>Get in Touch</span>
-            </button>
+            <h1 id="hero-heading" className="sr-only">
+              Martin Atanasov, developer of web, mobile and desktop products
+            </h1>
+            <motion.div className={`${styles.leaf} ${styles.left}`} style={{ rotateY: leftSwing }}>
+              <img src="/door-left.webp" alt="" draggable={false} />
+              <span className={styles.gold} aria-hidden="true">
+                Martin
+              </span>
+              <motion.span className={`${styles.gold} ${styles.welcome}`} style={{ opacity: welcome }} aria-hidden="true">
+                Welcome to
+              </motion.span>
+            </motion.div>
+            <motion.div className={`${styles.leaf} ${styles.right}`} style={{ rotateY: swing }}>
+              <img src="/door-right.webp" alt="" draggable={false} />
+              <span className={styles.gold} aria-hidden="true">
+                Atanasov
+              </span>
+              <motion.span className={`${styles.gold} ${styles.welcome}`} style={{ opacity: welcome }} aria-hidden="true">
+                my office
+              </motion.span>
+            </motion.div>
+            <motion.div className={styles.light} style={{ opacity: lightOpacity }}>
+              <DoorLight className={styles.canvas} open={open} still={reduced} />
+            </motion.div>
           </motion.div>
 
-          {/* Stats row */}
-          <motion.div
-            className={styles.stats}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.55, ease: easeInCubic }}
+          <motion.button
+            type="button"
+            className={styles.cue}
+            style={{ opacity: cueOpacity, visibility: cueVisible }}
+            onClick={stepInside}
+            aria-label="Open the doors and step into my office"
           >
-            {[
-              { value: 4, suffix: '+', label: 'Years Experience' },
-              { value: 30, suffix: '+', label: 'Projects Built' },
-              { value: 7, suffix: '', label: 'Featured projects' },
-            ].map((s) => (
-              <div key={s.label} className={styles.stat}>
-                <Counter value={s.value} suffix={s.suffix} className={styles.statValue} />
-                <span className={styles.statLabel}>{s.label}</span>
-              </div>
-            ))}
-          </motion.div>
-        </motion.div>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 5v14M6 13l6 6 6-6" />
+            </svg>
+          </motion.button>
+        </div>
+      </section>
 
-        {/* Scroll indicator */}
-        <motion.button
-          className={styles.scrollIndicator}
-          onClick={scrollToProjects}
-          aria-label="Scroll to projects"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, y: reduced ? 0 : [0, 6, 0] }}
-          transition={{
-            opacity: { delay: 1.2, duration: 0.5 },
-            y: { delay: 1.5, duration: 1.8, repeat: Infinity, ease: 'easeInOut' },
-          }}
-        >
-          <ChevronDown />
-        </motion.button>
+      <div className={styles.threshold}>
+        <PocketWall />
       </div>
-    </section>
+    </>
   )
 }
