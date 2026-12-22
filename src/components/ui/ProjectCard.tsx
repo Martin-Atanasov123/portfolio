@@ -30,6 +30,8 @@ export function ProjectCard({ project }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
 
+  const isReleased = project.status === 'Live' || project.status === 'On Google Play'
+
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
 
@@ -71,6 +73,21 @@ export function ProjectCard({ project }: Props) {
         }}
       />
 
+      <div className={styles.cover}>
+        {project.image ? (
+          <img
+            src={project.image.src}
+            width={project.image.width}
+            height={project.image.height}
+            alt={`${project.title} home screen`}
+            loading="lazy"
+            draggable={false}
+          />
+        ) : (
+          <span className={styles.coverName} aria-hidden="true">{project.title}</span>
+        )}
+      </div>
+
       <div className={styles.body}>
         <div className={styles.header}>
           <div className={styles.titleRow}>
@@ -78,10 +95,10 @@ export function ProjectCard({ project }: Props) {
             {project.status && (
               <span
                 className={`${styles.status} ${
-                  project.status === 'Live' ? styles.statusLive : styles.statusWip
+                  isReleased ? styles.statusLive : styles.statusWip
                 }`}
               >
-                {project.status === 'Live' && <span className={styles.statusDot} />}
+                {isReleased && <span className={styles.statusDot} />}
                 {project.status}
               </span>
             )}
@@ -119,6 +136,15 @@ export function ProjectCard({ project }: Props) {
             <span key={tag} className={styles.tag}>{tag}</span>
           ))}
         </div>
+
+        {project.play && (
+          <a href={project.play} target="_blank" rel="noopener noreferrer" className={styles.play}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M5 3.2v17.6a1 1 0 0 0 1.5.87l15-8.8a1 1 0 0 0 0-1.74l-15-8.8A1 1 0 0 0 5 3.2Z" />
+            </svg>
+            Get it on Google Play
+          </a>
+        )}
       </div>
     </motion.div>
   )

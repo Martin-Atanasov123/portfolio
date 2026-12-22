@@ -1,0 +1,222 @@
+.office {
+  padding-block: var(--sp-24) 0;
+  background: #0b0e15;
+  overflow: hidden;
+}
+
+/* Fits under the navigation; a little of the desk is cropped if it has to be. */
+.room {
+  position: relative;
+  width: min(100%, 158svh);
+  max-height: calc(100svh - var(--nav-height));
+  margin: var(--sp-10) auto 0;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 3.5%),
+    linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  mask-composite: intersect;
+}
+
+.scene {
+  position: relative;
+  container-type: inline-size;
+}
+
+/* Slightly oversized so the parallax never shows an edge */
+.parallax {
+  margin: -8px -14px;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The desk lamp breathes a little, so the room feels live */
+.lampGlow {
+  position: absolute;
+  left: -14%;
+  top: 28%;
+  width: 40%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgba(255, 190, 105, 0.28), transparent);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: breathe 5.5s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  45% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.8;
+  }
+}
+
+.pictures {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hook {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+}
+
+.frame {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+
+.sheet {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Sits under the mat: shadow at the edge, warm light falling from the spot above */
+.sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(255, 214, 160, 0.16), transparent 45%, rgba(8, 10, 18, 0.22));
+  box-shadow:
+    inset 0 0.18cqw 0.35cqw rgba(0, 0, 0, 0.55),
+    inset 0 0 0.12cqw rgba(0, 0, 0, 0.6);
+  transition: opacity 500ms var(--ease-out);
+}
+
+.sheet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  filter: brightness(0.82) saturate(0.92);
+  transition:
+    filter 500ms var(--ease-out),
+    transform 900ms var(--ease-out);
+}
+
+.name {
+  position: absolute;
+  left: 50%;
+  bottom: 0.7cqw;
+  padding: 4px 12px;
+  background: linear-gradient(#dcbf82, #b08a4c);
+  color: #22180b;
+  font-size: clamp(0.72rem, 0.9cqw, 0.95rem);
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 3px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition:
+    opacity 250ms var(--ease-out),
+    transform 350ms var(--ease-out);
+}
+
+.frame:hover img,
+.frame:focus-visible img {
+  filter: brightness(1.05);
+  transform: scale(1.05);
+}
+
+.frame:hover .sheet::after,
+.frame:focus-visible .sheet::after {
+  opacity: 0.35;
+}
+
+.frame:hover .sheet,
+.frame:focus-visible .sheet {
+  box-shadow: 0 0 3.5cqw rgba(255, 214, 150, 0.35);
+}
+
+.frame:hover .name,
+.frame:focus-visible .name {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.leaving {
+  position: fixed;
+  z-index: 10000;
+  object-fit: cover;
+  object-position: top;
+  box-shadow: 0 30px 120px rgba(0, 0, 0, 0.7);
+}
+
+/* ── Phones: the photo, then the same pictures big enough to tap ── */
+@media (max-width: 767px) {
+  .room {
+    width: 100%;
+    max-height: none;
+    mask-image: none;
+  }
+
+  .parallax {
+    margin: 0;
+  }
+
+  .lampGlow {
+    display: none;
+  }
+
+  .pictures {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: var(--sp-6) var(--sp-4);
+    padding: var(--sp-8) var(--container-pad) var(--sp-16);
+  }
+
+  .hook {
+    position: static;
+    width: auto;
+    height: auto;
+  }
+
+  .hook:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .sheet {
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border: 6px solid;
+    border-color: #6b4a31 #432d1c #312013 #573b27;
+  }
+
+  .sheet img {
+    filter: none;
+  }
+
+  .name {
+    position: static;
+    display: block;
+    width: fit-content;
+    margin: var(--sp-3) auto 0;
+    opacity: 1;
+    transform: none;
+  }
+
+  .frame:hover .name,
+  .frame:focus-visible .name {
+    transform: none;
+  }
+}

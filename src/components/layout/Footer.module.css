@@ -2,23 +2,41 @@
   background: var(--color-bg);
   border-top: 1px solid var(--color-border);
   padding-block: var(--sp-8);
+  font-size: var(--text-sm);
+  color: var(--color-text-2);
 }
 
 .inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-4);
+  gap: var(--sp-4) var(--sp-8);
   flex-wrap: wrap;
 }
 
-.copy,
-.built {
-  font-size: var(--text-sm);
-  color: var(--color-text-3);
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.copy strong {
-  color: var(--color-text-2);
-  font-weight: 500;
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+@media (max-width: 767px) {
+  /* keeps the links clear of the back-to-top button */
+  .footer {
+    padding-bottom: var(--sp-20);
+  }
+}
+
+.links a:hover {
+  color: var(--color-text-1);
 }

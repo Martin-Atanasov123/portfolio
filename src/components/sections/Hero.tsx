@@ -40,7 +40,7 @@ export function Hero() {
   const contentY = useTransform(scrollYProgress, [0, 0.33], [0, -60])
 
   const scrollToProjects = () => {
-    document.getElementById('projects')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
+    document.getElementById('office')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
   }
   const scrollToContact = () => {
     document.getElementById('contact')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
@@ -133,7 +133,7 @@ export function Hero() {
             {[
               { value: 4, suffix: '+', label: 'Years Experience' },
               { value: 30, suffix: '+', label: 'Projects Built' },
-              { value: 100, suffix: '%', label: 'TypeScript' },
+              { value: 7, suffix: '', label: 'Featured projects' },
             ].map((s) => (
               <div key={s.label} className={styles.stat}>
                 <Counter value={s.value} suffix={s.suffix} className={styles.statValue} />

@@ -5,13 +5,19 @@ export interface Project {
   tags: string[]
   github?: string
   live?: string
-  status?: 'Live' | 'In development'
-  featured?: boolean
+  /** Google Play listing */
+  play?: string
+  /** The live site allows being shown inside the portfolio */
+  embeddable?: boolean
+  status?: 'Live' | 'On Google Play' | 'Open source' | 'In development'
+  /** Home-screen capture, served from public/ */
+  image?: { src: string; width: number; height: number }
 }
 
 export interface SkillCategory {
   label: string
-  variant?: 'default' | 'exploring'
+  /** Project ids that prove it */
+  usedIn: string[]
   skills: { name: string; icon: string }[]
 }
 
@@ -22,84 +28,131 @@ export interface Fact {
 
 export const projects: Project[] = [
   {
+    id: 'nowdrop',
+    title: 'Nowdrop',
+    description:
+      'AirDrop-style sharing for people who mix devices. Files, links, text and the clipboard move between Android, Mac and Windows over your own Wi-Fi, encrypted, with no account and no cloud. Three native apps speak one wire protocol I designed, and the Android app is out on Google Play.',
+    tags: ['Kotlin', 'Compose', 'Swift', 'Protocol design'],
+    live: 'https://nowdrop.netlify.app/',
+    embeddable: true,
+    play: 'https://play.google.com/store/apps/details?id=app.nowdrop.android',
+    status: 'On Google Play',
+    image: { src: '/projects/nowdrop.webp', width: 1600, height: 935 },
+  },
+  {
     id: 'uniput',
     title: 'UniPut',
     description:
-      'A live platform (uniput.eu) that guides Bulgarian prospective students through university admissions — calculating admission scores across universities and specialties from a database of programmes and grading formulas. Fast React front end on a Supabase backend.',
+      'The admissions guide Bulgarian students were missing. It works out your exact score with the official formula for each specialty, matches you to careers with a RIASEC test, and puts universities, deadlines and dormitories in one free place.',
     tags: ['React', 'Vite', 'Supabase', 'PostgreSQL', 'Tailwind'],
     github: 'https://github.com/Martin-Atanasov123/Uni-put',
     live: 'https://uniput.eu/',
     status: 'Live',
-    featured: true,
+    image: { src: '/projects/uniput.webp', width: 1600, height: 1000 },
+  },
+  {
+    id: 'deskhub',
+    title: 'DeskHub',
+    description:
+      'Turns any old phone into a live dashboard for your PC: AI usage, system stats, media, weather and shortcut buttons. Scan a QR code and it runs in the browser, with no app, cable or root. My fork of zacharyinserra/deskhub adds the phone display, pairing, power saving and Home editor.',
+    tags: ['Python', 'Web server', 'Windows', 'Open source'],
+    github: 'https://github.com/Martin-Atanasov123/deskhub-a10',
+    status: 'Open source',
+    image: { src: '/projects/deskhub.webp', width: 900, height: 540 },
   },
   {
     id: 'belot',
-    title: 'Belot',
+    title: 'Le Salon de Belot',
     description:
-      'A multiplayer implementation of Belote, the classic Bulgarian card game — real-time gameplay and shared game state built on a TypeScript stack with Supabase, containerised with Docker for easy deployment.',
-    tags: ['TypeScript', 'Supabase', 'Realtime', 'Docker'],
+      'Real-time Bulgarian Belot for four, with friends or against bots. The server owns every rule and hides every other hand, so nobody can cheat from the browser. The rules engine is pure TypeScript, backed by 102 unit tests.',
+    tags: ['TypeScript', 'React', 'Fastify', 'Socket.IO', 'Docker'],
     github: 'https://github.com/Martin-Atanasov123/belot',
     live: 'https://belote1.netlify.app/',
+    embeddable: true,
     status: 'Live',
+    image: { src: '/projects/belot.webp', width: 1600, height: 1000 },
   },
   {
-    id: 'focuslens',
-    title: 'FocusLens',
+    id: 'edgestage',
+    title: 'EdgeStage',
     description:
-      'A privacy-first screen-time tracker that keeps every byte on your own machine. A desktop agent logs activity to local SQLite, paired with a Chrome extension and a companion mobile app — no cloud, no accounts, no tracking.',
-    tags: ['TypeScript', 'Chrome Extension', 'SQLite', 'Kotlin'],
-    github: 'https://github.com/Martin-Atanasov123/FocusLens',
-    status: 'In development',
-
-    
+      'A Stage Manager-style window switcher for Windows. Rest the mouse on the screen edge and every open window appears as a live preview; click one and it grows into place. Includes an Exposé view and full keyboard control.',
+    tags: ['C#', '.NET 10', 'Windows DWM', 'CI'],
+    github: 'https://github.com/Martin-Atanasov123/EdgeStage',
+    status: 'Open source',
+    image: { src: '/projects/edgestage.webp', width: 1600, height: 860 },
   },
   {
     id: 'voice-to-text',
     title: 'Voice to Text',
     description:
-      'A speech-to-text converter that turns spoken audio into accurate transcripts using modern speech-recognition models — built in Python with a focus on clean, fast transcription.',
-    tags: ['Python', 'Speech Recognition', 'AI Models'],
+      'Hold CapsLock, speak, release: clean text lands in whatever app you are using. Whisper transcribes and a local language model tidies up, in Bulgarian and English, entirely offline. It also rewrites, translates and summarises selected text.',
+    tags: ['Python', 'Whisper', 'Ollama', 'Local AI'],
     github: 'https://github.com/Martin-Atanasov123/Voice-to-text',
     status: 'In development',
   },
-  
-  
+  {
+    id: 'focuslens',
+    title: 'FocusLens',
+    description:
+      'A privacy-first screen-time tracker that keeps every byte on your own machine. A desktop agent logs activity to local SQLite, paired with a Chrome extension and a companion mobile app, with no cloud and no accounts.',
+    tags: ['TypeScript', 'Chrome Extension', 'SQLite', 'Kotlin'],
+    github: 'https://github.com/Martin-Atanasov123/FocusLens',
+    status: 'In development',
+  },
 ]
 
 export const skillCategories: SkillCategory[] = [
   {
-    label: 'Core',
+    label: 'Web',
+    usedIn: ['uniput', 'belot'],
     skills: [
+      { name: 'TypeScript', icon: 'ts' },
+      { name: 'React', icon: 'react' },
+      { name: 'JavaScript', icon: 'js' },
+      { name: 'Next.js', icon: 'next' },
+      { name: 'Vite', icon: 'vite' },
+      { name: 'Framer Motion', icon: 'framer' },
       { name: 'HTML5', icon: 'html' },
       { name: 'CSS3', icon: 'css' },
-      { name: 'JavaScript', icon: 'js' },
-      { name: 'TypeScript', icon: 'ts' },
       { name: 'Accessibility', icon: 'a11y' },
     ],
   },
   {
-    label: 'Frameworks',
+    label: 'Mobile & desktop',
+    usedIn: ['nowdrop', 'edgestage', 'deskhub'],
     skills: [
-      { name: 'React', icon: 'react' },
-      { name: 'Next.js', icon: 'next' },
-      { name: 'Framer Motion', icon: 'framer' },
-      { name: 'Vite', icon: 'vite' },
+      { name: 'Kotlin', icon: 'kotlin' },
+      { name: 'Swift', icon: 'swift' },
+      { name: 'C# / .NET', icon: 'dotnet' },
+      { name: 'Python', icon: 'python' },
     ],
   },
   {
-    label: 'Tooling & AI Workflow',
+    label: 'Backend & data',
+    usedIn: ['uniput', 'belot'],
     skills: [
-      { name: 'Figma', icon: 'figma' },
-      { name: 'Git', icon: 'git' },
-      { name: 'Vitest', icon: 'vitest' },
+      { name: 'Supabase', icon: 'supabase' },
+      { name: 'PostgreSQL', icon: 'postgresql' },
       { name: 'Node.js', icon: 'node' },
+      { name: 'Socket.IO', icon: 'socketdotio' },
+      { name: 'Docker', icon: 'docker' },
+    ],
+  },
+  {
+    label: 'AI & workflow',
+    usedIn: ['voice-to-text'],
+    skills: [
       { name: 'Claude Code', icon: 'claude' },
       { name: 'Vibe Coding', icon: 'vibe' },
+      { name: 'Git', icon: 'git' },
+      { name: 'Figma', icon: 'figma' },
+      { name: 'Vitest', icon: 'vitest' },
     ],
   },
   {
     label: 'Exploring',
-    variant: 'exploring',
+    usedIn: [],
     skills: [
       { name: 'Three.js', icon: 'three' },
       { name: 'WebGL', icon: 'webgl' },

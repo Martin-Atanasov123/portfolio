@@ -1,0 +1,112 @@
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.visible {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.site {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: calc(100% - 52px);
+  border: 0;
+  opacity: 0;
+  background: #fff;
+}
+
+.visible .site {
+  opacity: 1;
+  /* stays behind the growing picture until the zoom has covered the page */
+  animation: arrive 0s 0.5s both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.shutter {
+  position: absolute;
+  object-fit: cover;
+  object-position: top;
+  box-shadow: 0 30px 120px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-inline: var(--sp-3);
+  background: var(--color-bg-2);
+  color: var(--color-text-1);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  min-width: 0;
+  padding-inline: var(--sp-3);
+  border-radius: var(--radius-md);
+  color: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.action:hover {
+  background: var(--color-bg-elevated);
+}
+
+.action:focus-visible {
+  outline-offset: -3px;
+}
+
+.action svg {
+  flex-shrink: 0;
+}
+
+.host {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text-2);
+  font-weight: 500;
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: #d9b978;
+  transform-origin: left;
+  animation: load 2.5s var(--ease-out) both;
+}
+
+@keyframes load {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.95);
+  }
+}

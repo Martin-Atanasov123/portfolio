@@ -1,7 +1,6 @@
 import type { JSX } from 'react'
 import { facts } from '@/data/content'
 import { SectionReveal } from '@/components/ui/SectionReveal'
-import { ClipReveal } from '@/components/ui/ClipReveal'
 import styles from './About.module.css'
 
 
@@ -24,55 +23,43 @@ const factIcons: Record<string, JSX.Element> = {
 export function About() {
   return (
     <section id="about" className={`section-light ${styles.about}`} aria-labelledby="about-heading">
-      <div className="container">
-        <div className={styles.grid}>
-          {/* Text column */}
-          <SectionReveal direction="right" className={styles.textCol}>
-            <p className="section-label-dark">Who I am</p>
-            <h2 id="about-heading" className="section-title-dark">
-              About <span className="accent-word">Martin</span>
-            </h2>
-            <div className={styles.bio}>
-              <p>
-                I'm Martin — a developer who builds complete, production-ready products end
-                to end. From a Supabase-backed admissions platform serving real students, to
-                privacy-first desktop tools and multiplayer games, I care about shipping things
-                people actually use.
-              </p>
-              <p>
-                My edge is speed without sacrificing craft. I work fluently with modern,
-                AI-augmented development — treating today's AI tooling as a genuine force
-                multiplier — which lets me take an idea from concept to a polished, deployed
-                product remarkably fast, often solo.
-              </p>
-              <p>
-                I studied at SoftUni, and I'm endlessly curious about the frontier — whether
-                that's a smarter AI workflow, a WebGL experiment, or squeezing the last 12ms
-                out of an animation curve.
-              </p>
-            </div>
-
-            <div className={styles.facts}>
-              {facts.map((fact) => (
-                <div key={fact.label} className={styles.factChip}>
-                  <span className={styles.factIcon}>{factIcons[fact.icon]}</span>
-                  {fact.label}
-                </div>
-              ))}
-            </div>
-          </SectionReveal>
-
-          {/* Photo column — signature circle-expand reveal (AGDS CIRCLE_REVEAL) */}
-          <div className={styles.photoCol}>
-            <div className={styles.photoFrame}>
-              <ClipReveal variant="circle" className={styles.photoPlaceholder}>
-                <img src="/martin_snimka.webp" alt="Martin Atanasov" className={styles.photoImg} />
-              </ClipReveal>
-              {/* Decorative ring */}
-              <div className={styles.photoRing} aria-hidden="true" />
-            </div>
+      <div className={`container ${styles.grid}`}>
+        <SectionReveal variant="image" className={styles.photoCol}>
+          <div className={styles.frame}>
+            <img src="/martin_snimka.webp" alt="Martin Atanasov" width={400} height={400} loading="lazy" />
           </div>
-        </div>
+        </SectionReveal>
+
+        <SectionReveal variant="text">
+          <h2 id="about-heading" className="section-title-dark">
+            I'm Martin. I build <span className="accent-word">the whole thing.</span>
+          </h2>
+          <div className={styles.bio}>
+            <p className={styles.lead}>
+              I take products from a first idea to something you can open or install: an admissions
+              platform for students, a file-sharing app on Google Play, a card game with its own
+              server.
+            </p>
+            <p>
+              My edge is speed without losing the craft. Modern AI tooling is part of my daily
+              workflow, so an idea becomes a polished, deployed product quickly, often with just me
+              behind it.
+            </p>
+            <p>
+              I studied at SoftUni, and I still treat every project as a reason to learn something
+              new. Lately that has been a wire protocol, a rules engine and a window switcher.
+            </p>
+          </div>
+
+          <ul className={styles.facts} role="list">
+            {facts.map((fact) => (
+              <li key={fact.label} className={styles.fact}>
+                <span className={styles.factIcon}>{factIcons[fact.icon]}</span>
+                {fact.label}
+              </li>
+            ))}
+          </ul>
+        </SectionReveal>
       </div>
     </section>
   )

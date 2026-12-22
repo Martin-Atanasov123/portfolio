@@ -4,6 +4,7 @@ import { ScrollProgress } from '@/components/ui/ScrollProgress'
 import { ScrollToTop } from '@/components/ui/ScrollToTop'
 import { IntroOverlay } from '@/components/ui/IntroOverlay'
 import { Hero } from '@/components/sections/Hero'
+import { Office } from '@/components/sections/Office'
 import { Projects } from '@/components/sections/Projects'
 import { Skills } from '@/components/sections/Skills'
 import { About } from '@/components/sections/About'
@@ -18,6 +19,7 @@ export default function App() {
       <Navigation />
       <main id="main-content">
         <Hero />
+        <Office />
         <Projects />
         <Skills />
         <About />

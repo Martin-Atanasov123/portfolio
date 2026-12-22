@@ -9,22 +9,13 @@ function IconEmail() {
 function IconGithub() {
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
 }
-function IconLinkedin() {
-  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-}
-
-const socialLinks = [
-  { label: 'Email', href: 'mailto:matanasov573@gmail.com', icon: <IconEmail /> },
-  { label: 'GitHub', href: 'https://github.com/Martin-Atanasov123', icon: <IconGithub /> },
-  { label: 'LinkedIn', href: 'https://linkedin.com', icon: <IconLinkedin /> },
-]
+const EMAIL = 'matanasov573@gmail.com'
 
 const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY ?? ''
 
 type Status = 'idle' | 'submitting' | 'success' | 'error'
 
 export function Contact() {
-  const [focused, setFocused] = useState<string | null>(null)
   const [status, setStatus] = useState<Status>('idle')
   const [errorMsg, setErrorMsg] = useState('')
 
@@ -33,7 +24,7 @@ export function Contact() {
     const form = e.currentTarget
 
     if (!WEB3FORMS_KEY) {
-      setErrorMsg('Form is not configured yet — add your Web3Forms access key to .env')
+      setErrorMsg('Form is not configured yet. Add your Web3Forms access key to .env')
       setStatus('error')
       return
     }
@@ -60,7 +51,7 @@ export function Contact() {
         setStatus('error')
       }
     } catch {
-      setErrorMsg('Network error — please check your connection and try again.')
+      setErrorMsg('Network error. Please check your connection and try again.')
       setStatus('error')
     }
   }
@@ -70,41 +61,35 @@ export function Contact() {
   return (
     <section id="contact" className={`section ${styles.contact}`} aria-labelledby="contact-heading">
       <div className={`container ${styles.inner}`}>
-        <SectionReveal className={styles.header}>
-          <p className="section-label">Say hello</p>
+        <SectionReveal variant="heading" className={styles.intro}>
           <h2 id="contact-heading" className="section-title">
-            Let's <span className="accent-word">work together</span>
+            There's a chair <span className="accent-word">for you too.</span>
           </h2>
           <p className="section-subtitle">
-            Have a project in mind, a question, or just want to chat about frontend?
-            My inbox is always open.
+            Hiring, or have something you want built? Tell me about it.
           </p>
-        </SectionReveal>
-
-        {/* Social links */}
-        <SectionReveal delay={0.1}>
-          <div className={styles.socials}>
-            {socialLinks.map(({ label, href, icon }) => (
-              <motion.a
-                key={label}
-                href={href}
-                className={styles.socialLink}
-                aria-label={label}
-                target={href.startsWith('mailto') ? undefined : '_blank'}
-                rel={href.startsWith('mailto') ? undefined : 'noopener noreferrer'}
-                whileHover={{ y: -3 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+          <ul className={styles.direct} role="list">
+            <li>
+              <a href={`mailto:${EMAIL}`} className={styles.directLink}>
+                <IconEmail />
+                {EMAIL}
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/Martin-Atanasov123"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.directLink}
               >
-                {icon}
-                <span className={styles.socialLabel}>{label}</span>
-              </motion.a>
-            ))}
-          </div>
+                <IconGithub />
+                Martin-Atanasov123
+              </a>
+            </li>
+          </ul>
         </SectionReveal>
 
-        {/* Contact form */}
-        <SectionReveal delay={0.2} className={styles.formWrap}>
+        <SectionReveal delay={0.1} className={styles.formWrap}>
           {status === 'success' ? (
             <motion.div
               className={styles.successMsg}
@@ -113,10 +98,10 @@ export function Contact() {
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             >
               <span className={styles.successIcon}>✓</span>
-              <p>Message sent — I'll get back to you soon.</p>
+              <p>Message sent. I'll get back to you soon.</p>
             </motion.div>
           ) : (
-            <form className={styles.form} onSubmit={handleSubmit} noValidate>
+            <form className={styles.form} onSubmit={handleSubmit}>
               <div className={styles.row}>
                 <div className={styles.field}>
                   <label htmlFor="contact-name" className={styles.label}>Name</label>
@@ -126,9 +111,7 @@ export function Contact() {
                     name="name"
                     placeholder="Your name"
                     required
-                    className={`${styles.input} ${focused === 'name' ? styles.inputFocused : ''}`}
-                    onFocus={() => setFocused('name')}
-                    onBlur={() => setFocused(null)}
+                    className={styles.input}
                   />
                 </div>
                 <div className={styles.field}>
@@ -139,9 +122,7 @@ export function Contact() {
                     name="email"
                     placeholder="you@example.com"
                     required
-                    className={`${styles.input} ${focused === 'email' ? styles.inputFocused : ''}`}
-                    onFocus={() => setFocused('email')}
-                    onBlur={() => setFocused(null)}
+                    className={styles.input}
                   />
                 </div>
               </div>
@@ -151,11 +132,9 @@ export function Contact() {
                   id="contact-message"
                   name="message"
                   rows={5}
-                  placeholder="Tell me about your project..."
+                  placeholder="What are you working on?"
                   required
-                  className={`${styles.textarea} ${focused === 'message' ? styles.inputFocused : ''}`}
-                  onFocus={() => setFocused('message')}
-                  onBlur={() => setFocused(null)}
+                  className={styles.textarea}
                 />
               </div>
 

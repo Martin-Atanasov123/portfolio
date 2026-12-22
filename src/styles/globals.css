@@ -118,6 +118,11 @@ html {
 }
 
 /* ── Section titles ── */
+.section-title,
+.section-title-dark {
+  text-wrap: balance;
+}
+
 .section-title {
   font-size: var(--text-4xl);
   font-weight: 800;
@@ -178,4 +183,19 @@ html {
   html {
     scroll-behavior: auto;
   }
+}
+
+/* ── Screen-reader-only text ── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── A project site is open over the page ── */
+.viewer-open {
+  overflow: hidden;
 }
